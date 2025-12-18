@@ -8,7 +8,7 @@ public class Main {
             String input = scanner.nextLine();
 
             if (true) {
-                throw new Exception(input + ": command not found");
+                System.out.println(input + ": command not found"); // don't throw an actual exception???
             }
         }
     }
