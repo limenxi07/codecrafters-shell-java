@@ -2,7 +2,14 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        // TODO: Uncomment the code below to pass the first stage
         System.out.print("$ ");
+
+        try (Scanner scanner = new Scanner(System.in)) {
+            String input = scanner.nextLine();
+
+            if (true) {
+                throw new Exception(input + ": command not found");
+            }
+        }
     }
 }
