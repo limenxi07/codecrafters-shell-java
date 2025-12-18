@@ -15,9 +15,9 @@ public class Main {
                     // command handling
                     if (input.equals("exit")) {
                         break;
-                    } else if (input.matches("echo [A-Z0-9a-z\\s]*$")) {
+                    } else if (input.matches("echo [A-Z0-9a-z_\\s]*$")) {
                         System.out.println(input.substring(5));
-                    } else if (input.matches("type [A-Z0-9a-z\\s]*$")) {
+                    } else if (input.matches("type [A-Z0-9a-z_\\s]*$")) {
                         String command = input.substring(5);
                         System.out.println(Arrays.asList(commands).contains(command) 
                             ? command + " is a shell builtin" 
