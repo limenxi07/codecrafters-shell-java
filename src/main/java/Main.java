@@ -2,14 +2,21 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        System.out.print("$ ");
-
         try (Scanner scanner = new Scanner(System.in)) {
-            String input = scanner.nextLine();
 
-            if (true) {
-                System.out.println(input + ": command not found"); // don't throw an actual exception???
+            // REPL loop
+            while (true) {
+                System.out.print("$ ");
+                if (scanner.hasNextLine()) {
+                    String input = scanner.nextLine();
+
+                    if (true) { // placeholder; put condition later
+                        System.out.println(input + ": command not found"); // don't throw an actual exception???
+                    }
+                }
             }
+
         }
     }
+
 }
