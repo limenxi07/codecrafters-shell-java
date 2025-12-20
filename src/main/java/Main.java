@@ -29,10 +29,10 @@ public class Main {
                     if (input.equals("exit")) {
                         // EXIT command
                         break;
-                    } else if (input.matches("echo [A-Z0-9a-z_\\s]*$")) {
+                    } else if (input.startsWith("echo ")) {
                         // ECHO command
                         System.out.println(input.substring(5));
-                    } else if (input.matches("type [A-Z0-9a-z_/\\s]*$")) {
+                    } else if (input.startsWith("type ")) {
                         // TYPE command
                         String command = input.substring(5);
                         if (Arrays.asList(commands).contains(command)) {
@@ -50,7 +50,7 @@ public class Main {
                         }
                     } else if (input.equals("pwd")) {
                         System.out.println(System.getProperty("user.dir"));
-                    } else if (input.equals("cd [A-Z0-9a-z_/\\\\s]*$")) {
+                    } else if (input.startsWith("cd ")) {
                         File newDir = new File(input.substring(3));
                         if (newDir.exists()) { // case 1: absolute path
                             System.setProperty("user.dir", newDir.getAbsolutePath());
