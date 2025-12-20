@@ -52,7 +52,6 @@ public class Main {
                         String[] inputs = input.split(" ");
                         String path = search(inputs[0]);
                         if (path != null) { // execute external command
-                            inputs[0] = path; // replace command with its absolute path
                             ProcessBuilder pb = new ProcessBuilder(inputs);
                             pb.inheritIO();
                             Process process = pb.start();
