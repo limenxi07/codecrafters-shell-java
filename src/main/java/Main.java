@@ -19,7 +19,7 @@ public class Main {
         try (Scanner scanner = new Scanner(System.in)) {
 
             // REPL loop
-            String[] commands = {"echo", "type", "exit"}; // declare shell built-in commands
+            String[] commands = {"echo", "type", "exit", "pwd"}; // declare shell built-in commands
             while (true) {
                 System.out.print("$ ");
                 if (scanner.hasNextLine()) {
@@ -48,6 +48,8 @@ public class Main {
                                 System.out.println(command + ": not found");
                             }
                         }
+                    } else if (input.equals("pwd")) {
+                        System.out.println(System.getProperty("user.dir"));
                     } else { // not a builtin command
                         String[] inputs = input.split(" ");
                         String path = search(inputs[0]);
