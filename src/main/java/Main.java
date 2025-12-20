@@ -19,7 +19,7 @@ public class Main {
         try (Scanner scanner = new Scanner(System.in)) {
 
             // REPL loop
-            String[] commands = {"echo", "type", "exit", "pwd"}; // declare shell built-in commands
+            String[] commands = {"echo", "type", "exit", "pwd", "cd"}; // declare shell built-in commands
             while (true) {
                 System.out.print("$ ");
                 if (scanner.hasNextLine()) {
@@ -50,6 +50,13 @@ public class Main {
                         }
                     } else if (input.equals("pwd")) {
                         System.out.println(System.getProperty("user.dir"));
+                    } else if (input.equals("cd")) {
+                        File newDir = new File(input.split(" ")[1]);
+                        if (newDir.exists()) { // case 1: absolute path
+                            System.setProperty("user.dir", newDir.getAbsolutePath());
+                        } else {
+                            System.out.println("cd: " + newDir + ": No such file or directory");
+                        }
                     } else { // not a builtin command
                         String[] inputs = input.split(" ");
                         String path = search(inputs[0]);
