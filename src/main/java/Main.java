@@ -3,6 +3,7 @@ import java.util.Arrays;
 import java.io.File;
 
 public class Main {
+    // Search for an executable file in the system PATH
     public static String search(String name) {
         String PATH = System.getenv("PATH"); // retrieve PATH environment variable
         String[] paths = PATH.split(File.pathSeparator);
@@ -13,6 +14,27 @@ public class Main {
             }
         }
         return null; // name not found
+    }
+
+    // Convert relative path to absolute path (recursively)
+    public static String relativePath(String path) {
+        if (path.startsWith("..")) {
+            // update working directory to parent, then return updated relative path
+            File currDir = new File(System.getProperty("user.dir"));
+            System.setProperty("user.dir", currDir.getParent());
+            if (path.length() > 2) { // if not just ".."
+                return relativePath(path.substring(3));
+            } else {
+                return System.getProperty("user.dir");
+            }
+        } else { // else, relative path beginning with ./ or DNI
+            String absPath = System.getProperty("user.dir") + path.substring(1);
+            if (new File(absPath).exists()) {
+                return absPath;
+            } else { 
+                return null; // path not found
+            }
+        }
     }
 
     public static void main(String[] args) throws Exception {
@@ -51,11 +73,21 @@ public class Main {
                     } else if (input.equals("pwd")) {
                         System.out.println(System.getProperty("user.dir"));
                     } else if (input.startsWith("cd ")) {
-                        File newDir = new File(input.substring(3));
+                        String filePath = input.substring(3);
+                        File newDir = new File(filePath);
                         if (newDir.exists()) { // case 1: absolute path
                             System.setProperty("user.dir", newDir.getAbsolutePath());
-                        } else {
-                            System.out.println("cd: " + newDir + ": No such file or directory");
+                        } else { // case 2: relative path
+                            // for shorthand relative paths, add ./ here manually
+                            if (!(filePath.startsWith("./") || filePath.startsWith("../"))) {
+                                newDir = new File("./" + filePath);
+                            }
+                            String finalPath = relativePath(newDir.getPath());
+                            if (finalPath != null) {
+                                System.setProperty("user.dir", finalPath);
+                            } else {
+                                System.out.println("cd: " + newDir + ": No such file or directory");
+                            }
                         }
                     } else { // not a builtin command
                         String[] inputs = input.split(" ");
