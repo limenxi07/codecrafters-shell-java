@@ -51,7 +51,7 @@ public class Main {
                     } else if (input.equals("pwd")) {
                         System.out.println(System.getProperty("user.dir"));
                     } else if (input.equals("cd [A-Z0-9a-z_/\\\\s]*$")) {
-                        File newDir = new File(input.split(" ")[1]);
+                        File newDir = new File(input.substring(3));
                         if (newDir.exists()) { // case 1: absolute path
                             System.setProperty("user.dir", newDir.getAbsolutePath());
                         } else {
