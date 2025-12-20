@@ -3,6 +3,18 @@ import java.util.Arrays;
 import java.io.File;
 
 public class Main {
+    public static String search(String name) {
+        String PATH = System.getenv("PATH"); // retrieve PATH environment variable
+        String[] paths = PATH.split(File.pathSeparator);
+        for (String path : paths) {
+            File file = new File(path, name);
+            if (file.exists() && file.canExecute()) {
+                return file.getAbsolutePath();
+            }
+        }
+        return null; // name not found
+    }
+
     public static void main(String[] args) throws Exception {
         try (Scanner scanner = new Scanner(System.in)) {
 
@@ -27,25 +39,28 @@ public class Main {
                             // case 1: command is a shell builtin
                             System.out.println(command + " is a shell builtin");
                         } else {
-                            // case 2: command is an external command
-                            String PATH = System.getenv("PATH"); // retrieve PATH environment variable
-                            String[] paths = PATH.split(File.pathSeparator);
-                            boolean found = false;
-                            for (String path : paths) {
-                                File file = new File(path, command);
-                                if (file.exists() && file.canExecute()) {
-                                    System.out.println(command + " is " + file.getAbsolutePath());
-                                    found = true;
-                                    break;
-                                }
-                            }
-                            // case 3: command not found
-                            if (!found) {
+                            String path = search(command);
+                            if (path != null) {
+                                // case 2: command is an external command
+                                System.out.println(command + " is " + path);
+                            } else {
+                                // case 3: command not found
                                 System.out.println(command + ": not found");
                             }
                         }
-                    } else { // placeholder; put condition later
-                        System.out.println(input + ": command not found"); // don't throw an actual exception???
+                    } else { // not a builtin command
+                        String[] inputs = input.split(" ");
+                        String path = search(inputs[0]);
+                        if (path != null) { // execute external command
+                            inputs[0] = path; // replace command with its absolute path
+                            ProcessBuilder pb = new ProcessBuilder(inputs);
+                            pb.inheritIO();
+                            Process process = pb.start();
+                            process.waitFor();
+                            continue;
+                        } else {
+                            System.out.println(input + ": command not found");
+                        }
                     }
                 }
             }
