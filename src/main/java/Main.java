@@ -22,7 +22,7 @@ public class Main {
             // update working directory to parent, then return updated relative path
             File currDir = new File(System.getProperty("user.dir"));
             System.setProperty("user.dir", currDir.getParent());
-            if (path.length() > 2) { // if not just ".."
+            if (path.length() > 3) { // if not just ".." or "../"
                 return relativePath(path.substring(3));
             } else {
                 return System.getProperty("user.dir");
@@ -75,14 +75,14 @@ public class Main {
                     } else if (input.startsWith("cd ")) {
                         String filePath = input.substring(3);
                         File newDir = new File(filePath);
-                        if (newDir.exists()) { // case 1: absolute path
+                        if (!filePath.startsWith(".") && newDir.exists()) { // case 1: absolute path
                             System.setProperty("user.dir", newDir.getAbsolutePath());
                         } else { // case 2: relative path
                             // for shorthand relative paths, add ./ here manually
-                            if (!(filePath.startsWith("./") || filePath.startsWith("../"))) {
-                                newDir = new File("./" + filePath);
+                            if (!(filePath.startsWith("."))) {
+                                filePath = "./" + filePath;
                             }
-                            String finalPath = relativePath(newDir.getPath());
+                            String finalPath = relativePath(filePath);
                             if (finalPath != null) {
                                 System.setProperty("user.dir", finalPath);
                             } else {
@@ -107,3 +107,14 @@ public class Main {
         }
     }
 }
+
+/*
+// count number of chained "../"
+            int count = path.length() - path.replace("../", "").length();
+            File currDir = new File(System.getProperty("user.dir"));
+            for (int i = 0; i < count; i++) {
+                // move up one directory for each "../"
+                currDir = new File(currDir.getParent());
+            }
+            return currDir.getAbsolutePath();
+*/
