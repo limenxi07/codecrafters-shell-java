@@ -75,7 +75,9 @@ public class Main {
                     } else if (input.startsWith("cd ")) {
                         String filePath = input.substring(3);
                         File newDir = new File(filePath);
-                        if (!filePath.startsWith(".") && newDir.exists()) { // case 1: absolute path
+                        if (filePath.startsWith("~")) { // case 3: home directory
+                            System.setProperty("user.dir", System.getenv("HOME"));
+                        } else if (!filePath.startsWith(".") && newDir.exists()) { // case 1: absolute path
                             System.setProperty("user.dir", newDir.getAbsolutePath());
                         } else { // case 2: relative path
                             // for shorthand relative paths, add ./ here manually
