@@ -38,24 +38,27 @@ public class Main {
     }
 
     public static void main(String[] args) throws Exception {
-        try (Scanner scanner = new Scanner(System.in)) {
+        Scanner scanner = new Scanner(System.in);
+        String[] commands = {"echo", "type", "exit", "pwd", "cd"}; // declare shell built-in commands
 
-            // REPL loop
-            String[] commands = {"echo", "type", "exit", "pwd", "cd"}; // declare shell built-in commands
-            while (true) {
-                System.out.print("$ ");
-                if (scanner.hasNextLine()) {
-                    String input = scanner.nextLine();
-                    
-                    // command handling
-                    if (input.equals("exit")) {
-                        // EXIT command
+        // REPL loop
+        while (true) {
+            System.out.print("$ ");
+            if (scanner.hasNextLine()) {
+                String input = scanner.nextLine();
+                
+                // command handling
+                switch (input) {
+                    case "exit" -> {
+                        scanner.close();
                         break;
-                    } else if (input.startsWith("echo ")) {
-                        // ECHO command
+                    }
+
+                    case "echo" -> {
                         System.out.println(input.substring(5));
-                    } else if (input.startsWith("type ")) {
-                        // TYPE command
+                    }
+
+                    case "type" -> {
                         String command = input.substring(5);
                         if (Arrays.asList(commands).contains(command)) {
                             // case 1: command is a shell builtin
@@ -70,9 +73,13 @@ public class Main {
                                 System.out.println(command + ": not found");
                             }
                         }
-                    } else if (input.equals("pwd")) {
+                    }
+
+                    case "pwd" -> {
                         System.out.println(System.getProperty("user.dir"));
-                    } else if (input.startsWith("cd ")) {
+                    }
+
+                    case "cd" -> {
                         String filePath = input.substring(3);
                         File newDir = new File(filePath);
                         if (filePath.startsWith("~")) { // case 3: home directory
@@ -91,7 +98,9 @@ public class Main {
                                 System.out.println("cd: " + newDir + ": No such file or directory");
                             }
                         }
-                    } else { // not a builtin command
+                    } 
+                    
+                    default -> { // not a builtin command
                         String[] inputs = input.split(" ");
                         String path = search(inputs[0]);
                         if (path != null) { // execute external command
@@ -109,14 +118,3 @@ public class Main {
         }
     }
 }
-
-/*
-// count number of chained "../"
-            int count = path.length() - path.replace("../", "").length();
-            File currDir = new File(System.getProperty("user.dir"));
-            for (int i = 0; i < count; i++) {
-                // move up one directory for each "../"
-                currDir = new File(currDir.getParent());
-            }
-            return currDir.getAbsolutePath();
-*/
