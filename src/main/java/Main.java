@@ -38,79 +38,82 @@ public class Main {
     }
 
     public static void main(String[] args) throws Exception {
-        Scanner scanner = new Scanner(System.in);
-        String[] commands = {"echo", "type", "exit", "pwd", "cd"}; // declare shell built-in commands
+        try (Scanner scanner = new Scanner(System.in)) {
+            String[] commands = {"echo", "type", "exit", "pwd", "cd"}; // declare shell built-in commands
 
-        // REPL loop
-        while (true) {
-            System.out.print("$ ");
-            if (scanner.hasNextLine()) {
-                String input = scanner.nextLine();
-                
-                // command handling
-                switch (input) {
-                    case "exit" -> {
-                        scanner.close();
-                        break;
-                    }
+            // REPL loop
+            while (true) {
+                System.out.print("$ ");
+                if (scanner.hasNextLine()) {
+                    String input = scanner.nextLine();
+                    String[] inputs = input.split(" ");
+                    String[] splitArgs = Arrays.copyOfRange(inputs, 1, inputs.length);
 
-                    case "echo" -> {
-                        System.out.println(input.substring(5));
-                    }
-
-                    case "type" -> {
-                        String command = input.substring(5);
-                        if (Arrays.asList(commands).contains(command)) {
-                            // case 1: command is a shell builtin
-                            System.out.println(command + " is a shell builtin");
-                        } else {
-                            String path = search(command);
-                            if (path != null) {
-                                // case 2: command is an external command
-                                System.out.println(command + " is " + path);
-                            } else {
-                                // case 3: command not found
-                                System.out.println(command + ": not found");
-                            }
-                        }
-                    }
-
-                    case "pwd" -> {
-                        System.out.println(System.getProperty("user.dir"));
-                    }
-
-                    case "cd" -> {
-                        String filePath = input.substring(3);
-                        File newDir = new File(filePath);
-                        if (filePath.startsWith("~")) { // case 3: home directory
-                            System.setProperty("user.dir", System.getenv("HOME"));
-                        } else if (!filePath.startsWith(".") && newDir.exists()) { // case 1: absolute path
-                            System.setProperty("user.dir", newDir.getAbsolutePath());
-                        } else { // case 2: relative path
-                            // for shorthand relative paths, add ./ here manually
-                            if (!(filePath.startsWith("."))) {
-                                filePath = "./" + filePath;
-                            }
-                            String finalPath = relativePath(filePath);
-                            if (finalPath != null) {
-                                System.setProperty("user.dir", finalPath);
-                            } else {
-                                System.out.println("cd: " + newDir + ": No such file or directory");
-                            }
-                        }
-                    } 
+                    // input handling - quoting
+                    // do some stuff here
+                    String arg = String.join(" ", splitArgs); // end up with arg
                     
-                    default -> { // not a builtin command
-                        String[] inputs = input.split(" ");
-                        String path = search(inputs[0]);
-                        if (path != null) { // execute external command
-                            ProcessBuilder pb = new ProcessBuilder(inputs);
-                            pb.inheritIO();
-                            Process process = pb.start();
-                            process.waitFor();
-                            continue;
-                        } else {
-                            System.out.println(input + ": command not found");
+                    // command handling
+                    switch (input) {
+                        case "exit" -> {
+                            break;
+                        }
+
+                        case "echo" -> {
+                            System.out.println(arg);
+                        }
+
+                        case "type" -> {
+                            if (Arrays.asList(commands).contains(arg)) {
+                                // case 1: command is a shell builtin
+                                System.out.println(arg + " is a shell builtin");
+                            } else {
+                                String path = search(arg);
+                                if (path != null) {
+                                    // case 2: command is an external command
+                                    System.out.println(arg + " is " + path);
+                                } else {
+                                    // case 3: command not found
+                                    System.out.println(arg + ": not found");
+                                }
+                            }
+                        }
+
+                        case "pwd" -> {
+                            System.out.println(System.getProperty("user.dir"));
+                        }
+
+                        case "cd" -> {
+                            File newDir = new File(arg);
+                            if (arg.startsWith("~")) { // case 3: home directory
+                                System.setProperty("user.dir", System.getenv("HOME"));
+                            } else if (!arg.startsWith(".") && newDir.exists()) { // case 1: absolute path
+                                System.setProperty("user.dir", newDir.getAbsolutePath());
+                            } else { // case 2: relative path
+                                // for shorthand relative paths, add ./ here manually
+                                if (!(arg.startsWith("."))) {
+                                    arg = "./" + arg;
+                                }
+                                String finalPath = relativePath(arg);
+                                if (finalPath != null) {
+                                    System.setProperty("user.dir", finalPath);
+                                } else {
+                                    System.out.println("cd: " + newDir + ": No such file or directory");
+                                }
+                            }
+                        } 
+                        
+                        default -> { // not a builtin command
+                            String path = search(inputs[0]);
+                            if (path != null) { // execute external command
+                                ProcessBuilder pb = new ProcessBuilder(inputs);
+                                pb.inheritIO();
+                                Process process = pb.start();
+                                process.waitFor();
+                                continue;
+                            } else {
+                                System.out.println(input + ": command not found");
+                            }
                         }
                     }
                 }
